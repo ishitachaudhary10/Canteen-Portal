@@ -84,7 +84,13 @@ export function Layout({ children }) {
                 </NavLink>
                 <NavLink
                   to="/register"
-                  className="inline-flex min-h-10 items-center rounded-lg bg-brand-600 px-3.5 text-sm font-semibold text-white transition hover:bg-brand-700"
+                  className={({ isActive }) =>
+                    `inline-flex min-h-10 items-center rounded-lg px-3.5 text-sm font-semibold transition ${
+                      isActive
+                        ? 'bg-brand-700 text-white ring-2 ring-brand-600/30 ring-offset-1'
+                        : 'bg-brand-600 text-white hover:bg-brand-700'
+                    }`
+                  }
                 >
                   Register
                 </NavLink>

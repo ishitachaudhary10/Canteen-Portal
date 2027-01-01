@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 
 export function OrdersBoardPage() {
@@ -10,9 +11,23 @@ export function OrdersBoardPage() {
         Welcome, {user?.name}
       </h1>
       <p className="mt-2 text-sm text-muted">
-        You are signed in as a <span className="font-semibold text-ink">{user?.role}</span>.
-        Shop profile and menu management arrive in Phase 2, and live orders in Phase 4.
+        Incoming customer orders and status controls will appear here in Phase 4. In the meantime,
+        you can manage your shop details and menu items.
       </p>
+      <div className="mt-5 flex flex-wrap gap-3">
+        <Link
+          to="/vendor/menu"
+          className="inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white transition hover:bg-brand-700"
+        >
+          Manage menu
+        </Link>
+        <Link
+          to="/vendor/profile"
+          className="inline-flex min-h-11 items-center justify-center rounded-xl border border-line bg-surface px-5 text-sm font-semibold text-ink transition hover:bg-stone-100"
+        >
+          Shop profile
+        </Link>
+      </div>
     </section>
   );
 }

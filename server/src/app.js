@@ -6,7 +6,9 @@ import { env } from './config/env.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { notFound } from './middleware/notFound.js';
 import authRoutes from './routes/authRoutes.js';
+import canteenRoutes from './routes/canteenRoutes.js';
 import healthRoutes from './routes/healthRoutes.js';
+import vendorRoutes from './routes/vendorRoutes.js';
 
 export function createApp() {
   const app = express();
@@ -27,6 +29,8 @@ export function createApp() {
 
   app.use('/api/health', healthRoutes);
   app.use('/api/auth', authRoutes);
+  app.use('/api/canteens', canteenRoutes);
+  app.use('/api/vendor', vendorRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

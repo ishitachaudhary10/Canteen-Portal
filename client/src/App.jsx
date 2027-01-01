@@ -1,11 +1,13 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { Layout } from './components/Layout.jsx';
-import { GuestOnly, RequireAuth } from './components/RouteGuards.jsx';
+import { GuestOnly, RequireAuth, RequireVendorShop } from './components/RouteGuards.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { RegisterPage } from './pages/RegisterPage.jsx';
 import { HomePage } from './pages/consumer/HomePage.jsx';
+import { MenuManagerPage } from './pages/vendor/MenuManagerPage.jsx';
 import { OrdersBoardPage } from './pages/vendor/OrdersBoardPage.jsx';
+import { ShopProfilePage } from './pages/vendor/ShopProfilePage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
 
 export default function App() {
@@ -25,9 +27,11 @@ export default function App() {
             </Route>
 
             <Route element={<RequireAuth allowedRoles={['vendor']} />}>
-              <Route path="/vendor/orders" element={<OrdersBoardPage />} />
-              <Route path="/vendor/menu" element={<OrdersBoardPage />} />
-              <Route path="/vendor/profile" element={<OrdersBoardPage />} />
+              <Route path="/vendor/profile" element={<ShopProfilePage />} />
+              <Route element={<RequireVendorShop />}>
+                <Route path="/vendor/orders" element={<OrdersBoardPage />} />
+                <Route path="/vendor/menu" element={<MenuManagerPage />} />
+              </Route>
             </Route>
 
             <Route path="*" element={<NotFoundPage />} />
