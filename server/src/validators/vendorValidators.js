@@ -8,6 +8,10 @@ export const itemIdParamSchema = z.object({
   id: objectIdSchema,
 });
 
+export const listVendorsQuerySchema = z.object({
+  canteen: objectIdSchema.optional(),
+});
+
 const optionalHttpUrl = z
   .string()
   .trim()

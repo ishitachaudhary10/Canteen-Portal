@@ -1,10 +1,12 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useCart } from '../context/CartContext.jsx';
 import { homePathForRole } from './RouteGuards.jsx';
 
 export function Layout({ children }) {
   const { user, logout } = useAuth();
+  const { itemCount } = useCart();
   const navigate = useNavigate();
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -47,6 +49,14 @@ export function Layout({ children }) {
               <div className="hidden items-center gap-1 sm:flex">
                 <NavLink to="/" end className={linkClass}>
                   Canteens
+                </NavLink>
+                <NavLink to="/cart" className={linkClass}>
+                  Cart
+                  {itemCount > 0 && (
+                    <span className="ml-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-brand-600 px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">
+                      {itemCount}
+                    </span>
+                  )}
                 </NavLink>
                 <NavLink to="/orders" className={linkClass}>
                   Orders
@@ -109,6 +119,14 @@ export function Layout({ children }) {
               <>
                 <NavLink to="/" end className={(s) => `${linkClass(s)} flex-1 justify-center`}>
                   Canteens
+                </NavLink>
+                <NavLink to="/cart" className={(s) => `${linkClass(s)} flex-1 justify-center`}>
+                  Cart
+                  {itemCount > 0 && (
+                    <span className="ml-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-brand-600 px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">
+                      {itemCount}
+                    </span>
+                  )}
                 </NavLink>
                 <NavLink to="/orders" className={(s) => `${linkClass(s)} flex-1 justify-center`}>
                   Orders

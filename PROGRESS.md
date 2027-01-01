@@ -1,7 +1,7 @@
 # Canteen Portal — Progress
 
-**Branch:** `main` (latest commit: `8f99970`, pushed to `origin/main`)  
-**Current stage:** Phase 2 verified — awaiting commit approval (do not start Phase 3 until approved)
+**Branch:** `main` (latest pushed commit: `e26c869`)  
+**Current stage:** Phase 3 complete — ready to start Phase 4 when approved
 
 ## What Is Done
 
@@ -29,11 +29,19 @@
 - [x] Re-run `server` tests (16/16 passed) and `client` `vite build` (passed in 2.36s).
 - [x] Approve and commit `PROGRESS.md`.
 
-### Phase 3 — Browsing and Cart
-- `GET /api/vendors?canteen=id` and `GET /api/vendors/:id/menu`.
-- `CartContext` (`localStorage` persistence, one vendor per cart with clear-confirmation prompt, cleared on logout).
-- Consumer screens: `Home`, `VendorMenu` (search, category, veg filters), `Cart`.
-- Phase 3 API tests and UI verification.
+### Phase 3 — Browsing and Cart (Complete)
+- Public API: `GET /api/vendors?canteen=id` and `GET /api/vendors/:id/menu` (Zod-validated, hides `ownerId`).
+- Client API helper: `client/src/api/browseApi.js`.
+- `CartContext` (`client/src/context/CartContext.jsx`): `localStorage` persistence, one-vendor-per-cart enforcement, qty clamped `1–20`, cleared on logout/account switch (safe during page refresh while auth loads).
+- Consumer screens:
+  - `HomePage`: canteens grouped with vendors, canteen filter chips, `Open`/`Closed` badges, loading/empty/error states.
+  - `VendorMenuPage`: dish search, category dropdown, Veg-only toggle, sold-out & closed-shop states, inline qty steppers, sticky cart summary bar, vendor-switch confirmation modal.
+  - `CartPage`: qty steppers (`1–20`), remove item, clear cart modal, pay-at-pickup (cash/UPI) note, server-side total note, disabled Phase 4 checkout placeholder.
+  - `MyOrdersPage`: placeholder for `/orders`.
+- Navigation: `Cart` link with item-count badge in desktop and mobile nav (`Layout.jsx`).
+- Verified: **21/21** API tests passing (`tests/browse.test.js`, `tests/auth.test.js`, `tests/vendor.test.js`), `vite build` passing (996ms).
+- [x] Manual UI check of consumer browsing, filters, and cart on **desktop** and **360px** mobile (all passed).
+- [x] Commit and push Phase 3 (awaiting approval to start Phase 4).
 
 ### Phase 4 — Orders
 - `Order` model (unique `consumerId + requestId`, indexed `consumerId` & `vendorId`) and `server/src/config/orderStatus.js`.
