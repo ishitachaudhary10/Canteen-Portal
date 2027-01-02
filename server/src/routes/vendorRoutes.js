@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { listVendorOrders } from '../controllers/orderController.js';
 import {
   createOwnItem,
   deleteOwnItem,
@@ -34,5 +35,7 @@ router.patch(
   updateOwnItem
 );
 router.delete('/items/:id', validate(itemIdParamSchema, 'params'), deleteOwnItem);
+
+router.get('/orders', listVendorOrders);
 
 export default router;

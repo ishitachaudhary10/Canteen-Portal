@@ -8,6 +8,7 @@ import { notFound } from './middleware/notFound.js';
 import authRoutes from './routes/authRoutes.js';
 import canteenRoutes from './routes/canteenRoutes.js';
 import healthRoutes from './routes/healthRoutes.js';
+import orderRoutes from './routes/orderRoutes.js';
 import publicVendorRoutes from './routes/publicVendorRoutes.js';
 import vendorRoutes from './routes/vendorRoutes.js';
 
@@ -33,6 +34,7 @@ export function createApp() {
   app.use('/api/canteens', canteenRoutes);
   app.use('/api/vendors', publicVendorRoutes);
   app.use('/api/vendor', vendorRoutes);
+  app.use('/api/orders', orderRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

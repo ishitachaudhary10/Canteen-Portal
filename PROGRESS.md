@@ -1,7 +1,7 @@
 # Canteen Portal — Progress
 
-**Branch:** `main` (latest pushed commit: `e26c869`)  
-**Current stage:** Phase 3 complete — ready to start Phase 4 when approved
+**Branch:** `main` (latest pushed commit: `e3fc1f5`)  
+**Current stage:** Phase 4 complete — ready to start Phase 5 when approved
 
 ## What Is Done
 
@@ -43,12 +43,18 @@
 - [x] Manual UI check of consumer browsing, filters, and cart on **desktop** and **360px** mobile (all passed).
 - [x] Commit and push Phase 3 (awaiting approval to start Phase 4).
 
-### Phase 4 — Orders
-- `Order` model (unique `consumerId + requestId`, indexed `consumerId` & `vendorId`) and `server/src/config/orderStatus.js`.
-- `POST /api/orders` (DB price lookup, server-side total, closed/sold-out/cross-vendor/qty checks, idempotent `requestId`).
-- `GET /api/orders/mine`, `GET /api/vendor/orders`, atomic `PATCH /api/orders/:id/status`.
-- `MyOrders` and `OrdersBoard` with 10-second polling (clean teardown on unmount).
-- Full Phase 4 API tests and UI verification.
+### Phase 4 — Orders (Complete)
+- `server/src/config/orderStatus.js`: single source of truth for allowed status transitions and roles.
+- `server/src/models/Order.js`: unique compound index `{ consumerId: 1, requestId: 1 }`, indexed `consumerId` & `vendorId`, snapshotted `name` and integer paise `price`, server-calculated `total`.
+- `server/src/validators/orderValidators.js`, `server/src/controllers/orderController.js`, `server/src/routes/orderRoutes.js`, plus `GET /api/vendor/orders` in `vendorRoutes.js`.
+  - Rejects closed shops (`409`), sold-out items (`409`), deleted items (`400`), mixed vendors (`400`), duplicate `itemId`s / bad qty `1–20` (`400`).
+  - Idempotent `requestId` (handles sequential retries and simultaneous `11000` race).
+  - Atomic `findOneAndUpdate` status updates matching allowed source statuses + ownership so cancel and accept cannot both succeed.
+  - Strict role and ownership checks for consumers and vendors.
+- Client: `client/src/api/orderApi.js`, `OrderStatusBadge` in `StatusBadge.jsx`, wired `CartPage` checkout (in-flight disable + stable `requestId` per cart contents), `MyOrdersPage` (active + history, Cancel only while `placed`, 10s polling with teardown), `OrdersBoardPage` (active + history, only valid vendor action buttons, 10s polling with teardown).
+- Verified: **28/28** API tests passing (`tests/orders.test.js`, `tests/vendor.test.js`, `tests/auth.test.js`, `tests/browse.test.js`), `vite build` passing (2.04s).
+- [x] Manual UI check of order placement, cancel, vendor transitions, and 10s polling on **desktop** and **360px** mobile (all passed).
+- [x] Commit and push Phase 4 (awaiting approval to start Phase 5).
 
 ### Phase 5 — Polish and Tests
 - Audit loading, empty, and error states, labels, keyboard access, contrast, and 360px layout across all screens.

@@ -1,13 +1,24 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { getApiErrorMessage } from '../../api/client.js';
+import { placeOrder } from '../../api/orderApi.js';
 import { ConfirmModal } from '../../components/ConfirmModal.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
+import { ErrorBanner } from '../../components/ErrorBanner.jsx';
 import { formatPaise } from '../../components/money.js';
 import { ShopStatusBadge } from '../../components/StatusBadge.jsx';
 import { VegMarker } from '../../components/VegMarker.jsx';
 import { useCart } from '../../context/CartContext.jsx';
 
+function generateRequestId() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `req-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+}
+
 export function CartPage() {
+  const navigate = useNavigate();
   const {
     vendor,
     items,
@@ -20,6 +31,45 @@ export function CartPage() {
   } = useCart();
 
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [orderError, setOrderError] = useState('');
+
+  // Keep a stable requestId for the current cart contents so retrying after a
+  // network drop or double click never creates a duplicate order on the server.
+  const requestKeyRef = useRef({ signature: '', requestId: '' });
+
+  function getRequestIdForCurrentCart() {
+    const signature = JSON.stringify({
+      vendorId: vendor?.id,
+      items: items.map((it) => [it.itemId, it.qty]),
+    });
+    if (requestKeyRef.current.signature !== signature) {
+      requestKeyRef.current = { signature, requestId: generateRequestId() };
+    }
+    return requestKeyRef.current.requestId;
+  }
+
+  async function handlePlaceOrder() {
+    if (!vendor || items.length === 0 || submitting || !vendor.isOpen) return;
+
+    setOrderError('');
+    setSubmitting(true);
+    try {
+      const requestId = getRequestIdForCurrentCart();
+      await placeOrder({
+        vendorId: vendor.id,
+        requestId,
+        items: items.map((it) => ({ itemId: it.itemId, qty: it.qty })),
+      });
+      requestKeyRef.current = { signature: '', requestId: '' };
+      clearCart();
+      navigate('/orders', { replace: true });
+    } catch (err) {
+      setOrderError(getApiErrorMessage(err, 'Could not place your order. Please try again.'));
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   if (items.length === 0 || !vendor) {
     return (
@@ -58,12 +108,15 @@ export function CartPage() {
         </div>
         <button
           type="button"
+          disabled={submitting}
           onClick={() => setConfirmClearOpen(true)}
-          className="inline-flex min-h-10 items-center rounded-lg border border-line bg-surface px-3 text-sm font-medium text-muted transition hover:bg-stone-100 hover:text-ink"
+          className="inline-flex min-h-10 items-center rounded-lg border border-line bg-surface px-3 text-sm font-medium text-muted transition hover:bg-stone-100 hover:text-ink disabled:opacity-60"
         >
           Clear cart
         </button>
       </div>
+
+      {orderError && <ErrorBanner message={orderError} />}
 
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-surface px-4 py-3 shadow-xs">
         <div className="min-w-0">
@@ -83,7 +136,10 @@ export function CartPage() {
 
       <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-xs">
         {items.map((item) => (
-          <li key={item.itemId} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <li
+            key={item.itemId}
+            className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+          >
             <div className="min-w-0 space-y-1">
               <VegMarker isVeg={item.isVeg} />
               <h2 className="text-base font-semibold text-ink">{item.name}</h2>
@@ -94,9 +150,10 @@ export function CartPage() {
               <div className="inline-flex items-center gap-1 rounded-xl border border-line bg-cream p-1">
                 <button
                   type="button"
+                  disabled={submitting}
                   onClick={() => updateQty(item.itemId, item.qty - 1)}
                   aria-label={`Decrease quantity of ${item.name}`}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white text-base font-bold text-ink shadow-xs transition hover:bg-stone-100"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white text-base font-bold text-ink shadow-xs transition hover:bg-stone-100 disabled:opacity-50"
                 >
                   −
                 </button>
@@ -105,8 +162,8 @@ export function CartPage() {
                 </span>
                 <button
                   type="button"
+                  disabled={submitting || item.qty >= maxItemQty}
                   onClick={() => updateQty(item.itemId, item.qty + 1)}
-                  disabled={item.qty >= maxItemQty}
                   aria-label={`Increase quantity of ${item.name}`}
                   className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white text-base font-bold text-ink shadow-xs transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-50"
                 >
@@ -118,8 +175,9 @@ export function CartPage() {
                 <p className="text-sm font-bold text-ink">{formatPaise(item.price * item.qty)}</p>
                 <button
                   type="button"
+                  disabled={submitting}
                   onClick={() => removeItem(item.itemId)}
-                  className="text-xs font-medium text-red-700 hover:underline"
+                  className="text-xs font-medium text-red-700 hover:underline disabled:opacity-50"
                 >
                   Remove
                 </button>
@@ -145,12 +203,19 @@ export function CartPage() {
           place the order.
         </p>
 
+        {!vendor.isOpen && (
+          <p className="rounded-xl border border-stone-200 bg-stone-100 px-3.5 py-2.5 text-sm text-stone-700">
+            This shop is closed right now, so you cannot place this order yet.
+          </p>
+        )}
+
         <button
           type="button"
-          disabled
-          className="inline-flex min-h-12 w-full cursor-not-allowed items-center justify-center rounded-xl bg-stone-300 px-5 text-base font-semibold text-stone-600"
+          onClick={handlePlaceOrder}
+          disabled={submitting || !vendor.isOpen}
+          className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-brand-600 px-5 text-base font-semibold text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-600"
         >
-          Place order (coming in Phase 4)
+          {submitting ? 'Placing order...' : !vendor.isOpen ? 'Shop closed' : 'Place order'}
         </button>
       </section>
 
